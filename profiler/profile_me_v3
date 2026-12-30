@@ -1,0 +1,46 @@
+#!/usr/bin/env tclsh
+
+# File: profile_me_v3
+
+namespace eval profiler_utils {
+    proc getHeaders {info} {
+        set headers {function}
+        foreach {k v} $info {
+            lappend headers $k
+        }
+        return [join $headers ,]
+    }
+    
+    proc getValues {function info} {
+        set values $function
+        foreach {k v} $info {
+            lappend values $v
+        }
+        return [join $values ,]
+    }
+
+    proc reportStatistics {} {
+        set outfile [open "profile_me_v3.csv" w]
+        set needHeaders 0
+        foreach {function info} [::profiler::dump] {
+            if {$needHeaders == 0} {
+                puts $outfile [getHeaders $info]
+            }
+            incr needHeaders
+            puts $outfile [getValues $function $info]
+        }
+        close $outfile
+    }
+}
+
+package require profiler
+profiler::init
+
+# Call the script
+set scriptName [lindex $::argv 0]
+set ::argv [lrange $::argv 1 end]
+incr ::argc -1
+source $scriptName
+
+# Lastly, display profiler info
+profiler_utils::reportStatistics

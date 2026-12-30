@@ -1,0 +1,17 @@
+<workarea>
+  <poller name="Poller1">
+    <pollerAttribute loc="c:\abc" username="abc" password="xxx">
+      <value>123</value>
+    </pollerAttribute>
+  </poller>
+  <poller name="Poller2">
+    <pollerAttribute loc="c:\def" username="def" password="xxx">
+      <value>345</value>
+    </pollerAttribute>
+  </poller>
+  <poller name="Poller3">
+    <pollerAttribute loc="c:\def" username="xyz">
+      <value>345</value>
+    </pollerAttribute>
+  </poller>
+</workarea>

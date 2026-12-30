@@ -1,0 +1,166 @@
+Type: Blog Post (HTML)
+Blog: Hai's Blog
+Link: http://wuhrr.wordpress.com/2011/01/14/simple-profile-for-your-tcl-script/
+Post: 468
+Title: Simple Profile for Your Tcl Script
+Slug: simple-profile-for-your-tcl-script
+Status: publish
+Date: 2011-01-13 22:33:12 -0800
+Pings: On
+Comments: On
+Category: Programming
+Category: Tcl
+
+<h3>The Problem</h3>
+
+<p>You want to profile your Tcl script to determine which functions need optimization, but profiling seems to be a complicated process.</p>
+
+<h3>The Overview</h3>
+
+<p>Profiling in Tcl is very simple, so simple that it does not take more than five lines of code. What's more, you don't have to modify your script. In a series of three articles, I will show you how to profile your Tcl scripts. The first part (this article) will show the "lazy-man" approach: a five-liner profiler tool. The second article will go a little more in depth to customize the profiler's output in about 30 lines of code. Finally, the third article exports the profiler's information to CSV format for use with other programs such as Microsoft Excel.</p>
+
+<h3>The Solution</h3>
+
+<p>We begin our journey by creating a profiler tool. This tools is written also in Tcl and about five lines long. Save the following lines in a file called profile_me:</p>
+
+[sourcecode language="bash"]
+#!/usr/bin/env tclsh
+
+# File: profile_me
+package require profiler
+profiler::init
+
+# Call the script
+source $::argv
+
+# Display profiler info
+puts &quot;\n[string repeat - 40]&quot;
+puts [::profiler::print]
+[/sourcecode]
+
+<p>The next step is to make it executable:</p>
+
+[sourcecode language="bash"]
+chmod +x profile_me
+[/sourcecode]
+
+<p>Finally, copy this tool to a directory in your path to make it accessible from any where. Now you are ready to profile your script.</p>
+
+<p>Let's assume that you have a Tcl script called example_script.tcl:</p>
+
+[sourcecode language="bash"]
+#!/usr/bin/env tclsh
+
+proc test1 {} {
+    puts &quot;This is test1&quot;
+}
+
+proc test2 {} {
+    puts &quot;This is test2&quot;
+}
+
+proc call_all_tests {} {
+    test1
+    test2
+}
+
+# main
+for {set i 0} {$i &lt; 5} {incr i} { test1 }
+for {set i 0} {$i &lt; 10} {incr i} { test2 }
+call_all_tests
+[/sourcecode]
+
+<p>To start profiling your Tcl script, issue the following command:</p>
+
+[sourcecode language="bash"]
+profile_me example_script.tcl
+[/sourcecode]
+
+<p>The output:</p>
+
+[sourcecode language="text"]
+This is test1
+This is test1
+This is test1
+This is test1
+This is test1
+This is test2
+This is test2
+This is test2
+This is test2
+This is test2
+This is test2
+This is test2
+This is test2
+This is test2
+This is test2
+This is test1
+This is test2
+
+----------------------------------------
+Profiling information for ::call_all_tests
+============================================================
+            Total calls:  1
+    Caller distribution:
+  GLOBAL:  1
+           Compile time:  143706
+          Total runtime:  143706
+        Average runtime:  0
+          Runtime StDev:  0
+         Runtime cov(%):  0
+  Total descendant time:  50718
+Average descendant time:  50718
+Descendants:
+  ::test1:  1
+  ::test2:  1
+
+Profiling information for ::tcl::clock::add
+============================================================
+            Total calls:  0
+
+Profiling information for ::tcl::clock::format
+============================================================
+            Total calls:  0
+
+Profiling information for ::tcl::clock::scan
+============================================================
+            Total calls:  0
+
+Profiling information for ::test1
+============================================================
+            Total calls:  6
+    Caller distribution:
+  ::call_all_tests:  1
+  GLOBAL:  5
+           Compile time:  150958
+          Total runtime:  269793
+        Average runtime:  44965
+          Runtime StDev:  51950
+         Runtime cov(%):  115.5
+  Total descendant time:  0
+Average descendant time:  0
+Descendants:
+  none
+
+Profiling information for ::test2
+============================================================
+            Total calls:  11
+    Caller distribution:
+  ::call_all_tests:  1
+  GLOBAL:  10
+           Compile time:  26261
+          Total runtime:  454414
+        Average runtime:  41310
+          Runtime StDev:  46538
+         Runtime cov(%):  112.7
+  Total descendant time:  0
+Average descendant time:  0
+Descendants:
+  none
+[/sourcecode]
+
+<h3>Conclusion</h3>
+
+<p>Profiling a Tcl script is very simple. Our tool, profile_me, demonstrates that you don't have write a lot of code to accomplish your objective. The output of profile_me is useful right away: it shows the total runtime for each function, along with the number of times the function was called. Based on this information, you can prioritize which function to optimize.</p>
+
+<p>Due to its simplicity, profile_me does not display summary of information, such as which function takes the longest to run, which function is called the most. In part two, I will address these issues.</p>

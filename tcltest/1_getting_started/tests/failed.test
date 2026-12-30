@@ -1,0 +1,7 @@
+# failed.test
+
+package require tcltest
+namespace import ::tcltest::*
+
+test failed_me {} -body { set foo 1 } -result 0
+

@@ -1,0 +1,8 @@
+package require tcltest
+namespace import ::tcltest::*
+
+test fail_me {} -body { set foo 1 } -result 0
+test pass_me {} -body { set foo 1 } -result 1
+
+cleanupTests
+

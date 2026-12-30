@@ -1,0 +1,3 @@
+
+  package ifneeded app-hello 1.0 [list source [file join $dir hello.tcl]]
+

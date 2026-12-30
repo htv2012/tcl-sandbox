@@ -1,0 +1,16 @@
+
+# stdout.test
+
+package require tcltest
+namespace import -force ::tcltest::*
+
+test windows_only_test {} -constraints {win} -body {
+    puts ">>>>>>>>>>>>> Should only seen on Windows"
+    expr 2 + 2
+} -result 4
+
+test mac_only_test {} -constraints {mac} -body {
+    puts ">>>>>>>>>>>>> Mac-Only Test"
+    expr 2 + 2
+} -result 4
+

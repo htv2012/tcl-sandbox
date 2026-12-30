@@ -1,0 +1,12 @@
+package require tcltest
+namespace import ::tcltest::*
+
+test b-1 {} -body {
+      set a 1
+} -result 1
+
+test b-2 {} -body {
+    set a hello
+} -result hello
+
+cleanupTests

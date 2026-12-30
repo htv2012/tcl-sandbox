@@ -1,0 +1,7 @@
+function,callCount,callerDist,compileTime,totalRuntime,averageRuntime,stddevRuntime,covpercentRuntime,descendantTime,averageDescendantTime,descendants
+::call_all_tests,1,GLOBAL 1,133870,133870,0,0,0,45792,45792,::test1 ::test2
+::tcl::clock::add,0,,0,0,0,0,0,0,0,
+::tcl::clock::format,0,,0,0,0,0,0,0,0,
+::tcl::clock::scan,0,,0,0,0,0,0,0,0,
+::test1,6,GLOBAL 5 ::call_all_tests 1,121579,233013,38835,40568,104.5,0,0,
+::test2,11,GLOBAL 10 ::call_all_tests 1,24335,228723,20793,1412,6.8,0,0,

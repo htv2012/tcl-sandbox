@@ -1,0 +1,8 @@
+<Recipients>
+    <Recipient>
+        <Type>TO</Type>
+        <Address>
+            <SmtpAddress>hai@gmail.com</SmtpAddress>
+        </Address>
+    </Recipient>
+</Recipients>

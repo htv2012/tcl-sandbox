@@ -1,0 +1,15 @@
+#!/usr/bin/env tclsh
+package require tcltest
+
+proc fib {number} {
+    if {$number == 0 || $number == 1} {
+        return $number
+    }
+    return [expr {[fib [expr {$number - 1}]] + [fib [expr {$number - 2}]]}]
+}
+
+::tcltest::test fib0 "fib(0) should equal 0" -body {fib 0} -result 0
+::tcltest::test fib1 "fib(1) should equal 1" -body {fib 1} -result 1
+::tcltest::test fib2 "fib(2) should equal 1" -body {fib 2} -result 1
+
+::tcltest::cleanupTests

@@ -1,0 +1,4 @@
+proc hello {} {
+    puts "Hello"
+}
+

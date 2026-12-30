@@ -1,0 +1,10 @@
+#!/usr/bin/env tclsh
+
+set api http://api-nyc01.exip.org/?call=ip
+if {[catch {exec curl --silent $api} output]} {
+    puts "Failed to acquire external IP"
+} else {
+    puts "My external IP is $output"
+}
+
+

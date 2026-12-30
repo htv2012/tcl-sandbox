@@ -1,0 +1,141 @@
+title: Getting Started with tcltest
+category: Programming
+category: Tcl
+
+<h3>The Problem</h3>
+<p>I want to use tcltest to unit test my code, but don't know how to start.</p>
+
+<h3>The Solution</h3>
+
+<p>This tutorial will guide you through a step-by-step process on how to get started with tcltest</p>
+
+<h4>Installation</h4>
+<p>Installation is in in the scope of this tutorial, I assume that you have Tcl 8.4 or 8.5 installed. Chances are, you have tcltest package installed as well. To check, type the following command to your terminal:</p>
+
+[sourcecode language="bash"]
+tclsh
+package require tcltest
+exit
+[/sourcecode]
+
+<p>If you don't see any error messages, then you are set. Otherwise, please install Tcl 8.4 or later, and tcltest.</p>
+
+<h4>Your Software under Test</h4>
+
+<p>In this tutorial, I assume the software under test (SUT) is a set of functions in a file called sum.tcl, which started out with this skeleton:</p>
+
+[sourcecode language="bash"]
+proc sum {a b} {
+    expr {$a + $b}
+}
+[/sourcecode]
+
+<h4>Create a "main" Test Script</h4>
+
+<p>The first step is to create a main script. This script will drive all the tests in the current directory. I name this file all.tcl:</p>
+
+[sourcecode language="bash"]
+package require tcltest
+namespace import ::tcltest::*
+runAllTests
+[/sourcecode]
+
+<p>Next, test this main script:</p>
+
+[sourcecode language="bash"]
+tclsh all.tcl
+[/sourcecode]
+
+<p>The output should look similar to this:</p>
+
+
+[sourcecode language="plain"]
+Tests running in interp:  /usr/bin/tclsh
+Tests located in:  /Users/haiv/src/tcl/tcltest_getting_started
+Tests running in:  /Users/haiv/src/tcl/tcltest_getting_started
+Temporary files stored in /Users/haiv/src/tcl/tcltest_getting_started
+Test files run in separate interpreters
+Running tests that match:  *
+Skipping test files that match:  l.*.test
+Only running test files that match:  *.test
+Tests began at Mon Mar 28 09:37:40 PDT 2011
+Error:  No test files remain after applying your match and skip patterns!
+
+Tests ended at Mon Mar 28 09:37:40 PDT 2011
+all.tcl:	Total	0	Passed	0	Skipped	0	Failed	0
+Sourced 0 Test Files.
+[/sourcecode]
+
+<p>Note the next-to-last line of the output: it said we have 0 tests, so writing a test is the next task.</p>
+
+<h4>Writing the First Test Module</h4>
+
+<p>In this tutorial, I will write one test file (module) per function. However, you can organize your tests in any way you want. Let's create the first test module to test the sum function and call it sum.test. Note that by default, tcltest will look for files with .test extension and assume them to be a test module. The contents of sum.test looks like this:</p>
+
+[sourcecode language="bash"]
+# sum.test
+
+package require tcltest
+namespace import ::tcltest::*
+
+# Software under test
+source sum.tcl
+
+test sum_addTwoZerosExpectZero {
+    Test: [sum 0 0] == 0
+} -body {
+    sum 0 0
+} -result 0
+
+test sum_addTwoPositiveNumbers {} -body {
+    sum 4 9
+} -result 13
+
+test sum_addPositiveToNegative {} -body {
+    sum -95 72
+} -result -23
+
+cleanupTests
+[/sourcecode]
+
+<p>Explanation:</p>
+<ul>
+	<li>Line 3,4: Use the tcltest package. The namespace import line allows you to skip the name space. For example, you can use test instead of tcltest::test</li>
+	<li>Line 7: Includes the software under test into your test module.</li>
+	<li>Lines 9-13: Our first test case starts with the 'test' command. The first argument is the name of the test, followed by the test description (line 10), the test body (line 12). We will discuss more about test case in the next section.</li>
+	<li>Lines 15-21: Defines two more test cases. For the sake of brevity, I ommit the test descriptions</li>
+	<li>Line 23: This line is required to tally all the test results for this module.</li>
+</ul>
+
+<h4>About a Test Case</h4>
+
+<p>In unit testing, each test case should be small, concise, and only test 1 aspect of the software. That way, when a test failed, we know exactly what is failed and hopefully, why it faied and how to fix it. The test description follows the test name. I recommend not to leave the description empty, unless you think the test name is descriptive enough.</p>
+
+<h4>Running the Tests</h4>
+
+<p>Now that we have our first test case written, it is time to run it. From the terminal issue the following command:</p>
+
+[sourcecode language="bash"]
+tclsh all.tcl
+[/sourcecode]
+
+<p>Output:</p>
+
+[sourcecode language="plain"]
+Tests running in interp:  /usr/bin/tclsh
+Tests located in:  /Users/haiv/src/tcl/tcltest_getting_started
+Tests running in:  /Users/haiv/src/tcl/tcltest_getting_started
+Temporary files stored in /Users/haiv/src/tcl/tcltest_getting_started
+Test files run in separate interpreters
+Running tests that match:  *
+Skipping test files that match:  l.*.test
+Only running test files that match:  *.test
+Tests began at Mon Mar 28 15:10:03 PDT 2011
+sum.test
+
+Tests ended at Mon Mar 28 15:10:03 PDT 2011
+all.tcl:	Total	3	Passed	3	Skipped	0	Failed	0
+Sourced 1 Test Files.
+[/sourcecode]
+
+<p>Note that now the sumary line shows 3 tests and it was passing. You are now free to add more test cases to the sum.test module or create a new module. That concludes my tutorial. In the next installment, I am going to talk about organizing the tests and adding more test modules to the mix.</p>

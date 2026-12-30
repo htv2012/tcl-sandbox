@@ -1,0 +1,16 @@
+Team Members | Ivybridge Desktop | Mac| Nexus Tablet (HWcodec) | Nexus 4  | Galaxy Tablet | Galaxy S3 | LG Optimus 4X HD | iPad | iPad mini | iPhone | DSTREAM Beagle | Logitech C920 | Video Database HDD | Wyse | SONY Xperia Z
+Kate Shiffer | | | | | | | | | | | | x (Boardwalk) | x | | 
+Bill Chen | x | x (mini) | x | | | | | | | x (5) | | x | | | 
+Yinqing Zhao | x | x | x | | x (Tab2) | x | | | | | x | x | | | 
+Vivek Kumar | x | | x (Todd) | | | x | | | | | | x | x | | 
+Zhi Zhou | x | | x (7, 10) | | | | | | | x (4S) | | x | | | 
+Dag Bjarvin | x | | x (2) | | | | | x | | x (4S) | x | x (Boardwalk) | | | 
+Spencer Parra | | x (10.7) | x | | | | | x (3) | | x (4S, 5) | | x (Boardwalk) | | | 
+Neil E. Hodges | | | | | x (Tab 2) | x | | | | | | | | x (boxy, white) | 
+Weldon Ng | | | x (Nexus 10) | | | | | | x | | | | | | 
+Ken Wiebe | | x (10.8) | | | | x | | x | | | | | | | 
+Yanlin Hou | | x (mini) | | | | x | | x (3) | | x (5) | | | | | x 
+Todd Lindley | | x | x  | | x | x | | x (3) | | x (5) | | | | x | 
+KC Hwangbo | | x (mini) | | | | | | x (3) | | x (5) | | | | | 
+Uday Srinath | | x (mini) | x | x | | | | x  | x | x  (5) | | | | | | | 
+Hai Vu | | | | | | | | x (3) | | | | | | | 

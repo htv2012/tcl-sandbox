@@ -1,0 +1,43 @@
+{TOKEN 
+    { NAME {name of this token} }
+    { GROUPS {Group 1} }
+    { VALUE value }
+    { REPEATING {
+        { MAX 3 }
+        { TIME {nmin 30} }
+    } }
+    { WINDOW */*/*/* }
+    { ACTION {
+        { EXEC {code to run here} }
+    } }
+} {TOKEN 
+    { NAME {name of next token} }
+    { GROUPS {Group 1} }
+    { VALUE value }
+    { WINDOW 0/0:30-2:00,3:30-7:30/*/* }
+    { HOST {localhost} }
+    { ACTION {
+        { email {
+            { FROM cloverleaf@healthvision.com }
+            { TO hardej@mmc.org }
+            { SUBJ {email subject test} }
+            { MSG {this is the email body} }
+        } }
+    } }
+}
+
+{TOKEN 
+    { NAME {Foo} }
+    { GROUPS {Bar} }
+    { VALUE MooMooCow }
+    { WINDOW 0/0:30-2:00,3:30-7:30/*/* }
+    { HOST {localhost} }
+    { ACTION {
+        { email {
+            { FROM cloverleaf@healthvision.com }
+            { TO hardej@mmc.org }
+            { SUBJ {email subject test} }
+            { MSG {this is the email body} }
+        } }
+    } }
+}

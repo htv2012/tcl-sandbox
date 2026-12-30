@@ -1,0 +1,16 @@
+    ...
+    couldn't read directory "/tmp/launchd-56801.nzZRsA/": permission denied
+        while executing
+    "glob -nocomplain -directory $current -types f          -- *"
+        (procedure "GLOBF" line 2)
+        invoked from within
+    "GLOBF $top"
+        (procedure "::fileutil::traverse::Snit_methodnext" line 44)
+        invoked from within
+    "$self next currentfile"
+        (procedure "::fileutil::traverse::Snit_methodforeach" line 11)
+        invoked from within
+    "t foreach fileName {
+    	puts $fileName
+    }"
+        (file "./traverser1.tcl" line 17)

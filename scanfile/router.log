@@ -1,0 +1,56 @@
+Hi Sandeep
+ 
+Thanks for your reply.
+Here is what I want to do. In a log file, I would like to search the log based on called party number, and after locating it, back up a few lines, and extract the “callref”.
+ 
+ 
+001745: Jun 11 17:57:21.411: ISDN Se0/0/0:15 Q931: TX -> SETUP pd = 8  callref = 0x002E
+        Sending Complete
+        Bearer Capability i = 0x8090A3
+                Standard = CCITT
+                Transfer Capability = Speech
+                Transfer Mode = Circuit
+                Transfer Rate = 64 kbit/s
+        Channel ID i = 0xA9839F
+                Exclusive, Channel 31
+        Display i = 'Ooi, Sunny'
+        Calling Party Number i = 0x0081, '0321466402'
+                Plan:Unknown, Type:Unknown
+        Called Party Number i = 0x80, '1800880833'
+                Plan:Unknown, Type:Unknown
+ 
+Btw, the above set of lines is usually logged in one chunk and so, we shouldn’t see any other “log” interspersed with the above.
+ 
+Hope this explains a bit better.
+ 
+Thanks,
+/Baktha
+From: Sandip Nandi (sannandi) 
+Sent: Monday, February 14, 2011 8:50 AM
+To: Baktha Muralidharan (muralidb); tcl-trolls (mailer list)
+Subject: RE: Script to display multiple lines surrounding "show foo | include bar"?
+ 
+Hello ,
+ 
+Can you please explain your required output a bit.
+ 
+ 
+ 
+From: Baktha Muralidharan (muralidb) 
+Sent: Monday, February 14, 2011 6:59 PM
+To: tcl-trolls (mailer list)
+Subject: Script to display multiple lines surrounding "show foo | include bar"?
+ 
+Hi folks,
+ 
+As you know, on Cisco routers, you can return the line containing a pattern using the CLI
+ 
+“show <…> | include <pattern>”.
+ 
+I am looking for a tcl script that would return multiple lines surrounding the line containing the pattern.
+ 
+I have a hunch someone has already written a script to do it.
+If you have or know of one, could you please share with me? Don’t want to re-invent the wheel J.
+ 
+Thanks in advance,
+/Baktha

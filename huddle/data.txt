@@ -1,0 +1,1 @@
+HUDDLE {D {myList {s {lynnv 503 bash}} myDic {s {id 501 shell bash alias haiv}} filename {s data.txt}}}

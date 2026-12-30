@@ -1,0 +1,52 @@
+#!/usr/bin/env tclsh
+# ======================================================================
+#
+# File: delegate.tcl
+#
+# About:
+# Demonstrate the delegation of Itcl: indirect access to private
+# variable does not work. 
+#
+# Author:
+#   Hai Vu (haiv@cisco.com)
+#
+# Version:
+#   1.0
+#
+# ======================================================================
+ 
+package require Itcl
+ 
+itcl::class A {
+    private variable x
+ 
+    public method constructor {} {
+        set x 42
+    }
+ 
+    public method getX {} {
+        return $x
+    }
+}
+ 
+itcl::class B {
+    private variable a
+ 
+    public method constructor {} {
+        set a [A #auto]
+        puts "a is $a"
+    }
+ 
+    public method getA {} {
+        return $a
+    }
+ 
+    public method delegateGetX {} {
+        return [$a getX]
+    }
+}
+ 
+B myB
+set myA [myB getA]
+puts "Delegated: [myB delegateGetX]" ;#works
+puts "Direct: [$myA getX]" ;#does not work

@@ -1,0 +1,9 @@
+# stdout.test
+
+package require tcltest
+namespace import ::tcltest::*
+
+
+test capture_output {} -body {
+    puts "Hello, world"
+} -output "Hello, world\n"

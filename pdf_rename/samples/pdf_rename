@@ -1,0 +1,109 @@
+#!/usr/bin/env tclsh
+
+# Copy an American Express document (PDF) to a more descriptive file name
+
+package require fileutil
+package require Tclx
+
+proc displayErrorAndExit {msg code} {
+    puts stderr $msg
+    exec logger -t PDF_RENAME $msg
+    exit $code
+}
+
+proc retrieveDateFromScanMatch {} {
+	global matchInfo
+	
+	set month $matchInfo(submatch0)
+	set day   $matchInfo(submatch1)
+	set year  $matchInfo(submatch2)
+	
+	if {$year < 100 && $year >= 80} { incr year 1900 }
+	if {$year < 80} { incr year 2000 }
+	
+	set documentDate [format "%4d-%02d-%02d" $year $month $day]
+	return $documentDate
+}
+
+proc replaceFileName {oldPath newFile} {
+	set parts [file split $oldPath]
+	lset parts end $newFile
+	set newPath [file join {*}$parts]
+}
+
+# ======================================================================
+proc renamePdfFile {pdfFileName} {
+	global matchInfo
+
+    #
+    # File exists?
+    #
+    if {![file exists $pdfFileName]} {
+        set errorMessage "ERROR: File does not exist: $pdfFileName"
+        displayErrorAndExit $errorMessage 2
+    }
+	
+	set documentName ""
+	set documentDate ""
+	set regExDate {(\d{1,2})[-/](\d{1,2})[-/](\d{1,4})}
+	set textFileName [string map {.pdf .txt .PDF .txt} $pdfFileName]
+	exec pdftotext $pdfFileName
+
+	set scanHandle [scancontext create]
+
+	#
+	# American Express
+	#
+	scanmatch $scanHandle {American Express} {
+	    set documentName "American Express Statement"
+	}
+	scanmatch $scanHandle "Closing Date $regExDate" {
+		if 0 {
+			set month $matchInfo(submatch0)
+			set day   $matchInfo(submatch1)
+			set year  $matchInfo(submatch2)
+			if {$year < 100 && $year >= 80} { incr year 1900 }
+			if {$year < 80} { incr year 2000 }
+			set documentDate [format "%4d-%02d-%02d" $year $month $day]
+		}
+		set documentDate [retrieveDateFromScanMatch]
+	}
+
+	#
+	# AT&T
+	#
+	array set att {nameFound 0 accountFound 0}
+	scanmatch -nocase $scanHandle {AT\&T} { set att(nameFound) 1 }
+	scanmatch $scanHandle "$regExDate 298047649224" {
+		set att(accountFound) 1
+		#parray matchInfo
+		set documentDate [retrieveDateFromScanMatch]
+	}
+	scanmatch $scanHandle {Visit us online at: www.att.com} {
+		if {$att(nameFound) && $att(accountFound)} {
+			set documentName "ATT Bill"
+		}
+	} 
+
+
+	scanfile $scanHandle [open $textFileName r]
+	scancontext delete $scanHandle
+	file delete $textFileName
+
+	if {$documentName != ""} {
+		set newPdfFile [replaceFileName $pdfFileName "$documentDate ${documentName}.pdf"]
+		puts "$pdfFileName ==> $newPdfFile"
+		catch {file rename $pdfFileName $newPdfFile}
+	} else {
+		puts "$pdfFileName: Unknown document type, cannot rename"
+        exec logger PDF_RENAME "$pdfFileName: Unknown document type, cannot rename"
+	}
+	
+	
+}
+
+# ======================================================================
+# Main
+foreach pdf $::argv {
+	renamePdfFile $pdf
+}

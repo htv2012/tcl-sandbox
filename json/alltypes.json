@@ -1,0 +1,10 @@
+{
+    "stringData":  "This is a string",
+    "intData":     -27,
+    "floatData":   98.6,
+    "intArray":    [2, 3, 1, 4],
+    "stringArray": ["Tom the cat", "Jerry the mouse", "Spike the dog"],
+    "trueData":    true,
+    "falseData":   false,
+    "nullData":    null,
+}

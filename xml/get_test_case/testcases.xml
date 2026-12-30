@@ -1,0 +1,14 @@
+<Testcases>
+<Testcase tc_name="tc1">
+  <Parameters>
+    <Input_Arguments>tc1_arg1</Input_Arguments>                 
+    <Input_Arguments>tc2_arg2</Input_Arguments>
+  </Parameters>  
+</Testcase>
+<Testcase tc_name="tc2">
+  <Parameters>
+    <Input_Arguments>tc2_arg1</Input_Arguments>
+    <Input_Arguments>tc2_arg2</Input_Arguments>
+  </Parameters>  
+</Testcase>
+</Testcases>

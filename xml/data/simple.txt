@@ -1,0 +1,5 @@
+user sudoer=1
+	alias Hai Vu
+	shell posix=1 /bin/bash
+	userid 501
+	

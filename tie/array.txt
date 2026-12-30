@@ -1,0 +1,5 @@
+array unset *
+array set {su 1 shell bash name haiv id 501}
+set workspace /ws/haiv
+set extension 5510
+set foo 1

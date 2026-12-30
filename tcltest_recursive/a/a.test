@@ -1,0 +1,8 @@
+package require tcltest
+namespace import ::tcltest::*
+
+test a-1 {} -body {
+      return  success
+} -result success
+
+cleanupTests

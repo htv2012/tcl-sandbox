@@ -1,0 +1,2 @@
+#!/bin/sh
+tclsh list_procs.tcl procs.tcl

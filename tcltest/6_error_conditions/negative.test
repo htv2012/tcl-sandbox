@@ -1,0 +1,18 @@
+# negative.test
+
+package require tcltest
+namespace import ::tcltest::*
+
+test divide_by_zero {} -body {
+
+    expr {5 / 0}
+
+} -returnCodes {error} -result "divide by zero"
+
+test open_non_existing_file {} -body {
+
+   open zzzzz r
+
+} -returnCodes {error} -result {couldn't open "zzzzz": no such file or directory}
+
+cleanupTests

@@ -1,0 +1,183 @@
+title: tcltest Part 4: Constraints
+category: Programming
+category: Tcl
+
+<h3>The Problem</h3>
+
+<p>I want to be able to put constraints on tests such as:</p>
+
+<ul>
+	<li>Platform constraints: For example, on the Unix platform, I don't want to run Windows-specific tests.</li>
+	<li>Known bugs: I want to temporarily disable valid tests that are failing until the developers fix the code.</li>
+	<li>Crashed tests: I want to temporarily disabled tests that crashed, until I have time to investigate.</li>
+	<li>Custom constraints: I want to define my own constraints, such as tests which are time consuming, tests that only run on a specific host (presumably because that host has some special setup.)</li>
+</ul>
+
+<h3>The Solution</h3>
+
+<p>In the previous installment, I discussed of ways to include or exclude tests based on the file names or test names. In this installment, I will discuss the use of the -constraints flag to filter tests. For the purpose of this discussions, we are creating tests which does not do anything useful, so we can concentrate on the constraints instead. For the demonstrative purpose, I created a directory called tcltest_part4 with two files: all.tcl and constraints.test.</p>
+
+[sourcecode language="bash"]
+# all.tcl
+package require tcltest
+namespace import ::tcltest::*
+
+configure -verbose {skip start}
+eval ::tcltest::configure $::argv
+
+runAllTests
+[/sourcecode]
+
+[sourcecode language="bash"]
+# constraints.test
+
+package require tcltest
+namespace import ::tcltest::*
+
+test runOnUnix {}           -constraints unix -body {}
+test runOnWindows {}        -constraints win -body {}
+test runOnMac {}            -constraints mac -body {}
+test runNotOnUnix {}        -constraints tempNotUnix -body {}
+test knownBug {}            -constraints knownBug -body {}
+test customConstraints {}   -constraints timeConsuming -body {}
+test multipleConstraints {} -constraints {timeConsuming unix} -body {}
+test runOnlyOnMyLaptop {}   -constraints {[info hostname] == "haiv-mac.local"} -body {}
+test runOnlyOnMyLaptop {}   -constraints {[info hostname] != "haiv-mac.local"} -body {}
+
+cleanupTests
+[/sourcecode]
+
+<p>Explanations:</p>
+
+<ul>
+	<li>Lines 6-14: Introduces a number of tests whose bodies are empty so we can concentrate on the -constraints flag.</li>
+
+	<li>Lines 6-8: These are platform-specific tests. Note that I am using the term "platform" instead of "operating system". The platform is determined by the <em>$tcl_platform(platform)</em> variable. On the Mac OS X, platform is unix, not mac. My guess is the 'mac' platform refers to Mac OS 9 or earlier.</li>
+
+	<li>Line 9: This test should not be run on the unix platform.</li>
+
+	<li>Line 10: <em>knownBug</em> is a predefined constraint which disables the test. One common use for this constraint is to disable valid test which are failing because of bugs in the code. Once the developers fix their code and the test passed again, the test engineer can remove this constraint, thus enable the test. Many people will point out that this is a way to tamper with test statistics by disabling failed tests. While it is true, this constraint is still useful in some cases such as when the bug's severity and priority are low, but the cost of fixing them are high, so developers want to postpone fixing it. Meanwhiles, it does not make any sense to see the test keeps failing.</li>
+
+	<li>Line 11: This line introduces a custom constraint, <em>timeConsuming</em> is a constraint I made up, it can be anything. In practice, I often use this constraint to disable those tests that take too long to run and not required to run on a regular basis.</li>
+	
+	<li>Line 12: A test can have more than one constraint.</li>
+
+	<li>Lines 13-14: Now this is something different. Instead of tokens identifying test constraints we introduce constraints in the form of an expression. tcltest will evaluate these expressions, and if they are true, the test will run. Line 13 defines a test which will only run on my laptop (perhaps because it meets a certain setup condition). Line 14 is the opposite of line 13.</li>
+</ul>
+
+<p>Now that we discuss the constraints, let see the run output on my Mac OS X laptop:</p>
+
+[sourcecode language="text"]
+$ tclsh all.tcl 
+Tests running in interp:  /usr/bin/tclsh
+Tests located in:  /Users/haiv/src/tcl/tcltest_part4
+Tests running in:  /Users/haiv/src/tcl/tcltest_part4
+Temporary files stored in /Users/haiv/src/tcl/tcltest_part4
+Test files run in separate interpreters
+Running tests that match:  *
+Skipping test files that match:  l.*.test
+Only running test files that match:  *.test
+Tests began at Sun Apr 03 09:14:12 PDT 2011
+constraints.test
+---- runOnUnix start
+++++ runOnWindows SKIPPED: win
+++++ runOnMac SKIPPED: mac
+++++ runNotOnUnix SKIPPED: tempNotUnix
+++++ knownBug SKIPPED: knownBug
+++++ customConstraints SKIPPED: timeConsuming
+++++ multipleConstraints SKIPPED: timeConsuming
+---- runOnlyOnMyLaptop start
+++++ runOnlyOnMyLaptop SKIPPED: [info hostname] != "haiv-mac.local"
+
+Tests ended at Sun Apr 03 09:14:12 PDT 2011
+all.tcl:	Total	9	Passed	2	Skipped	7	Failed	0
+Sourced 1 Test Files.
+Number of tests skipped for each constraint:
+	1	[info hostname] != "haiv-mac.local"
+	1	knownBug
+	1	mac
+	1	tempNotUnix
+	2	timeConsuming
+	1	win
+[/sourcecode]
+
+<p>At the end of the output, tcltest lists 7 skipped tests and their reasons such as knownBug, tempNotUnix, or win (platform). What if I want to run the time-consuming tests? I can enable these <em>timeConsuming</em> tests by adding the -constraints flag to the command line:</p>
+
+[sourcecode language="bash"]
+$ tclsh all.tcl -constraints timeConsuming
+... (irrelevant output snipped)
+---- runOnUnix start
+++++ runOnWindows SKIPPED: win
+++++ runOnMac SKIPPED: mac
+++++ runNotOnUnix SKIPPED: tempNotUnix
+++++ knownBug SKIPPED: knownBug
+---- customConstraints start
+---- multipleConstraints start
+---- runOnlyOnMyLaptop start
+++++ runOnlyOnMyLaptop SKIPPED: [info hostname] != "haiv-mac.local"
+
+Tests ended at Sun Apr 03 09:19:26 PDT 2011
+all.tcl:	Total	9	Passed	4	Skipped	5	Failed	0
+Sourced 1 Test Files.
+Number of tests skipped for each constraint:
+	1	[info hostname] != "haiv-mac.local"
+	1	knownBug
+	1	mac
+	1	tempNotUnix
+	1	win
+[/sourcecode]
+
+<p>Notice this time around, the two <em>timeConsuming</em> tests are included in the run, reducing number of skipped tests from 7 down to 5. However, there are times I want to run only these two tests. I can accomplish this requirement by introducing the -<em>limitconstraints</em> flag:</p>
+
+[sourcecode language="bash"]
+$ tclsh all.tcl -constraints timeConsuming -limitconstraints true
+[/sourcecode]
+
+<p>I can also enable more than one constraints by grouping the constraints within the single- or double-quote characters:</p>
+
+[sourcecode language="bash"]
+$ tclsh all.tcl -constraints "timeConsuming tempNotUnix" -limitconstraints true
+[/sourcecode]
+
+<h3>Predefined Constraints</h3>
+
+<p>The documentation for tcltest 2.2.5 lists the following predefined constraints. Please consult this manual for their meanings and usage.</p>
+
+<ul>
+    <li>Platforms: unix, win, mac, unixOrWin, macOrWin, macOrUnix, tempNotWin, tempNotMac</li>
+    <li>Operating systems: nt 95 98</li>
+    <li>Disabling crashed tests: unixCrash, winCrash, macCrash</li>
+    <li>Other constraints: emptyTest, knownBug, nonPortable, userInteraction, interactive, nonBlockFiles, asyncPipeClose, unixExecs, hasIsoLocale, root, notRoot, eformat, stdio, singleTestInterp</li>
+</ul>
+
+<h3>Custom Constraints</h3>
+
+<p>Below is a list of suggested custom constraints.</p>
+
+<ul>
+	<li>Time consuming tests: timeConsuming</li>
+	<li>Run only on Mac OS X: {$tcl_platform(os) == "Darwin"}</li>
+	<li>Never on Sunday: {[clock format [clock seconds] -format "%a"] != "Sun"}</li>
+	<li>On the first day of each month: {clock format [clock seconds] -format "%d"] == "01"}</li>
+	<li>Only for i386 architecture: {$tcl_platform(machine) == "i386"}</li>
+	<li>For a specific user: {$tcl_platform(user) == "test1user"}</li>
+	<li>for a specific Tcl version or later: {[info tclversion] >= "8.5"}</li>
+	<li>Only when a specific function is found: {[info procs myFunction] == "myFunction"}</li>
+</ul>
+
+<p>For constraints that are very complex, we can write a function, which returns true (1) or false (0) and pass that into the test constraints:</p>
+
+[sourcecode language="bash"]
+proc myComplexConstraint {} {
+	# code ...
+}
+
+...
+
+test myTest {} -constraints [myComplexConstraint] -body { ... }
+[/sourcecode]
+
+
+<h3>What's Next?</h3>
+
+<p>So far, we only test functions that return values such as <em>sum</em>, <em>square</em>. Sometimes, we need to test those functions which writes output to the standard output device. The next installment will discuss this feature of tcltest.</p>

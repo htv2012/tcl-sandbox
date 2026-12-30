@@ -1,0 +1,16 @@
+# constraints.test
+
+package require tcltest
+namespace import ::tcltest::*
+
+test runOnUnix {}           -constraints unix -body {}
+test runOnWindows {}        -constraints win -body {}
+test runOnMac {}            -constraints mac -body {}
+test runNotOnUnix {}        -constraints tempNotUnix -body {}
+test knownBug {}            -constraints knownBug -body {}
+test customConstraints {}   -constraints timeConsuming -body {}
+test multipleConstraints {} -constraints {timeConsuming unix} -body {}
+test runOnlyOnMyLaptop {}   -constraints {[info hostname] == "haiv-mac.local"} -body {}
+test runOnlyOnMyLaptop {}   -constraints {[info hostname] != "haiv-mac.local"} -body {}
+
+cleanupTests

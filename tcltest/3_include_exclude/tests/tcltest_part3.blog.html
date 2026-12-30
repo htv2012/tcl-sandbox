@@ -1,0 +1,149 @@
+title: tcltest Part 3 - Include and Exclude Tests
+category: Programming
+category: Tcl
+
+<h3>The Problem</h3>
+
+<p>Sometimes I want to run just a subset of the tests. Some other times, I want to skip some specific tests.</p>
+
+<h3>The Solution</h3>
+
+<p>tcltest came with a configure command which customizes many aspects of the test invocation. Among those are the ability to include or exclude based on file names or test names. Below is a list of useful configure commands and their shortcuts:</p>
+
+<ul>
+	<li>configure -file <em>patternList</em></li>
+	<li>configure -notfile <em>patternList</em></li>
+	<li>configure -match <em>patternList</em></li>
+	<li>configure -skip <em>patternList</em></li>
+	<li>matchFiles <em>patternList</em> = shortcut for configure -file</li>
+	<li>skipFiles <em>patternList</em> = shortcut for configure -notfile</li>
+	<li>match <em>patternList</em> = shortcut for configure -match</li>
+	<li>skip <em>patternList</em> = shortcut for configure -skip</li>
+</ul>
+
+<h4>Dynamically Configure Test Runs</h4>
+
+<p>Before I move all to explain the configure command, let's modify the all.tcl main script to allow us the ability to configure the test runs using command line. Here is the revived all.tcl:</p>
+
+[sourcecode language="bash"]
+package require tcltest
+namespace import ::tcltest::*
+
+if {$argc != 0} {
+    foreach {action arg} $::argv {
+        if {[string match -* $action]} {
+            configure $action $arg
+        } else {
+            $action $arg
+        }
+    }
+}
+
+runAllTests
+[/sourcecode]
+
+<h5>Explanation</h5>
+
+<ul>
+	<li>Lines 4-12: The script assumes the command-line parameters are for configuration.</li>
+	<li>Line 5: I assume that command-line parameters come in pairs of <em>action</em> and <em>argument</em>.</li>
+	<li>Lines 6-7: If the <em>action</em> starts with a dash, I assume it is part of the <em>configure</em> command, so I invoke the <em>configure</em> command accordingly.</li>
+	<li>Lines 8-9: If the action does not start with a dash, it must be a shortcut command, invoke that action accordingly.</li>
+</ul>
+
+<p>Now that I updated all.tcl, I am ready to have some fun with test filtering.</p>
+
+<h4>Run Only Selective Files</h4>
+
+<p>In this installment, I assume the same settings as in <a href="http://wuhrr.wordpress.com/2011/03/29/tcltest-part-2-multi-module-test-suite/">part 2</a>, with the exception of all.tcl, which was modified as discussed above. That means our tests directory has two test files: <em>square.test</em> and <em>sum.test</em>. To run tests in one or more files:</p>
+
+[sourcecode language="bash"]
+tclsh all.tcl -file sum.test # Run only tests in sum.test
+tclsh all.tcl matchFiles sum.test # Same as above
+[/sourcecode]
+
+<p>The above command will only run tests in sum.test and ignore other test files. This filter is especially good when you are developing test and want to run only those tests you are developing. You can choose more than one files by using wildcards or by listing several patterns at once:</p>
+
+[sourcecode language="bash"]
+# Run all files with names start with s
+tclsh all.tcl -file 's*.test' 
+
+# List more than one files
+tclsh all.tcl -file 'su*.test sq*.test' 
+[/sourcecode]
+
+<p>Note that the configure command and its shortcuts will override previous settings. The following command will only run tests in sum.test, but not in square.test:</p>
+
+[sourcecode language="bash"]
+tclsh all.tcl -file square.test -file sum.test
+[/sourcecode]
+
+<h4>Skipping Files</h4>
+
+<p>Here are some examples of skipping files:</p>
+
+[sourcecode language="bash"]
+# Will run all, but sum.test
+tclsh all.tcl -notfile sum.test 
+
+# Same as above
+tclsh all.tcl skipFiles sum.test 
+
+# Skips all files with names start with a or b
+tclsh all.tcl -notfile 'a*.test b*.test' 
+[/sourcecode]
+
+<h4>Run Based on Test Names</h4>
+
+<p>While previous commands filter based on file names, in this section and the next, I will filter based on the name of the tests instead. These filters work regardless of which files the tests reside in.</p>
+
+[sourcecode language="bash"]
+# Run only tests whose names start with 'square_'
+tclsh all.tcl -match 'square_*' 
+
+# Same as above
+tclsh all.tcl match 'square_*' 
+
+# Only tests with Negative or Zero in their names
+tclsh all.tcl -match '*Negative* *Zero*' 
+
+# Tests names that end with Zero
+tclsh all.tcl -match '*Zero' 
+[/sourcecode]
+
+<h4>Skip Tests Based on Test Names</h4>
+
+<p>While the previous section "filter-in" based on test names, this section will "filter-out" instead.</p>
+
+[sourcecode language="bash"]
+# Skip tests that start with sum
+tclsh all.tcl -skip 'sum*' 
+
+# Skip tests that start with sum
+tclsh all.tcl skip 'sum*' 
+
+# Skip tests that contains either Positive or Negative in their names
+tclsh all.tcl -skip '*Positve* *Negative*' 
+[/sourcecode]
+
+<h4>Combine the Filters</h4>
+
+<p>Finally, I can mix and match filters:</p>
+
+[sourcecode language="bash"]
+# Run tests in the file square.test, but skipping over those tests
+# whose names contain 'Zero'
+tclsh all.tcl -file square.test -skip '*Zero*'
+
+# Skip the file sum.test, also skip tests with 'Negative' in their names
+tclsh all.tcl -skip '*Negative*' -notfile sum.test
+[/sourcecode]
+
+<h3>What's Next?</h3>
+
+<p>So far, I only touch a little on test filtering. In m next installment, I will discuss test constrains. Better yet, please subscribe to my blog to make sure you won't miss my posts. For reference, please review my previous posts:</p>
+
+<ul>
+	<li><a href="http://wuhrr.wordpress.com/2011/03/28/getting-started-with-tcltest/">tcltest Part 1 - Getting Started</a></li>
+	<li><a href="http://wuhrr.wordpress.com/2011/03/29/tcltest-part-2-multi-module-test-suite/">tcltest Part 2 – Multi-Module Test Suite</a></li>
+</ul>

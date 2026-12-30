@@ -1,0 +1,12 @@
+#!/usr/bin/env tclsh
+
+# File: profile_me
+package require profiler
+profiler::init
+
+# Call the script
+source $::argv
+
+# Display profiler info
+puts "\n[string repeat - 40]"
+puts [::profiler::print]

@@ -1,0 +1,43 @@
+canvas .c -width 480 -height 480 -background white
+grid   .c -row     0 -column   0 -sticky news
+grid columnconfigure . 0 -weight 1
+grid rowconfigure    . 0 -weight 1
+
+set ndots 0
+set r     8
+set lastx 0
+set lasty 0
+
+proc add_dot {x y} {
+    if {$::ndots > 0} {
+        .c create line $::lastx $::lasty $x $y -tags [list line \
+            [format line%02d%02d [set ::ndots] [incr ::ndots]]]
+    } {incr ::ndots}
+
+    .c create oval \
+        [expr $x-$::r] [expr $y-$::r] [expr $x+$::r] [expr $y+$::r] \
+        -fill red -tags [list dot dot$::ndots]
+
+    set ::dot$::ndots 0
+    .c bind dot$::ndots <ButtonPress>   "set ::dot$::ndots 1"
+    .c bind dot$::ndots <ButtonRelease> "set ::dot$::ndots 0"
+    .c bind dot$::ndots <Motion> "
+        if {!\$::dot$::ndots} break
+        set l1 [format line%02d%02d [expr $::ndots-1] $::ndots]
+        set l2 [format line%02d%02d $::ndots [expr $::ndots+1]]
+        set c1 \[.c coords \$l1]
+        set c2 \[.c coords \$l2]
+        set nc1 \[list \[lindex \$c1 0] \[lindex \$c1 1] %x %y]
+        set nc2 \[list %x %y \[lindex \$c2 2] \[lindex \$c2 3]]
+        .c coords \$l1 \$nc1
+        .c coords \$l2 \$nc2
+        .c coords dot$::ndots \[expr %x-$::r] \[expr %y-$::r] \[expr %x+$::r] \[expr %y+$::r]
+        "
+    set ::lastx $x
+    set ::lasty $y
+    .c lower line
+}
+
+for {set i 0} {$i < 40} {incr i} {
+    add_dot [expr int(rand()*400)] [expr int(rand()*400)]
+}

@@ -1,0 +1,23 @@
+# square.test
+
+package require tcltest
+namespace import ::tcltest::*
+
+# Software under test
+source ../src/square.tcl
+
+test square_ofZeroExpectsZero {
+    Test: [square 0] == 0
+} -body {
+    square 0
+} -result 0
+
+test square_ofNegativeExpectsPositive {} -body {
+    square -9
+} -result 81
+
+test square_ofPositiveExpectsPositive {} -body {
+    square 19
+} -result 361
+
+cleanupTests

@@ -1,0 +1,8 @@
+# mac_only.test
+
+package require tcltest
+namespace import ::tcltest::*
+
+test runOnlyOnMyLaptop {}   -constraints {$tcl_platform(os) == "Darwin"} -body {}
+test neverOnSunday {} -constraints {[clock format [clock seconds] -format "%a"] != "Sun"}
+cleanupTests

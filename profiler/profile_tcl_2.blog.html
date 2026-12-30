@@ -1,0 +1,158 @@
+Type: Blog Post (HTML)
+Blog: Hai's Blog
+Link: http://wuhrr.wordpress.com/2011/01/15/profiling-your-tcl-show-profilers-summary/
+Post: 470
+Title: Profiling Your Tcl - Show Profiler's Summary
+Slug: profiling-your-tcl-show-profilers-summary
+Status: publish
+Date: 2011-01-14 16:26:27 -0800
+Pings: On
+Comments: On
+Category: Programming
+Category: Tcl
+
+<h3>Introduction</h3>
+
+<p>This is the second part of my three-part series showing how simple it is to profile a Tcl script. If you have not done so, please read <a href="http://wuhrr.wordpress.com/2011/01/14/simple-profile-for-your-tcl-script/">part one</a> before continuing with this article.</p>
+
+<p>In part one, I created a simple profiler tool which offer immediate usefulness. The output of this tool, while useful, leave much to be desired. In this article, I will update my tool to answer these questions:</p>
+
+<ul>
+	<li>Which functions take the most time to run?</li>
+	<li>Which functions was called the most?</li>
+	<li>Which functions which was defined, but never get called?</li>
+</ul>
+
+<h3>The Solution</h3>
+
+<p>Below is the version 2 of the profiler tool, save it to a file called profile_me_v2, make it executable and copy it to a directory in the path:</p>
+
+<pre>
+[sourcecode language="bash"]
+#!/usr/bin/env tclsh
+
+# File: profile_me_v2
+
+namespace eval profiler_utils {
+    proc printProfilerInfo {sortKey} {
+        puts "\nFunctions that are sorted by $sortKey:"
+        set list [lsort -decreasing -integer -index 1 \
+            [::profiler::sortFunctions $sortKey]]
+        
+        foreach entry $list {
+            set functionName [lindex $entry 0]
+            set functionInfo [lindex $entry 1]
+            puts [format "- %10d - %s" $functionInfo $functionName]
+        }
+    }
+    
+    proc reportStatistics {} {
+        printProfilerInfo totalRuntime
+        printProfilerInfo avgRuntime
+        printProfilerInfo exclusiveRuntime
+        printProfilerInfo avgExclusiveRuntime
+        printProfilerInfo calls
+    }
+}
+
+package require profiler
+profiler::init
+
+# Call the script
+set scriptName [lindex $::argv 0]
+set ::argv [lrange $::argv 1 end]
+source $scriptName
+
+# Lastly, display profiler info
+puts "\n[string repeat - 40]"
+profiler_utils::reportStatistics
+[/sourcecode]
+</pre>
+
+<h3>Discussion</h3>
+
+<p>This script introduces two functions: reportStatistics and printProfilerInfo. Function reportStatistics, called at the end of the script, prints lists of functions, sorted by a few criteria such as total run time, average run time, or number of calls. Function printProfilerInfo does the actual reporting work.</p>
+
+<p>Lines 8-9 obtains a list of functions and measurements (such as total run time). Since this list is sorted in ascending order, I re-sort it in decreasing order to suit my purpose.</p>
+
+<p>Lines 11-15 show these functions, along with their measurements</p>
+
+<h3>Using the Tool</h3>
+
+<p>You can run profile_me_v2 as follow:</p>
+
+[sourcecode language="bash"]
+profile_me_v2 example_script.tcl
+[/sourcecode]
+
+<p>One interesting note: if example_script.tcl takes on command-line parameters, you can specify them as followed:</p>
+
+[sourcecode language="bash"]
+profile_me_v2 example_script.tcl argument1 argument2 ...
+[/sourcecode]
+
+<p>The output:</p>
+<pre>
+[sourcecode language="text"]
+$ profile_me_v2 example_script.tcl 
+This is test1
+This is test1
+This is test1
+This is test1
+This is test1
+This is test2
+This is test2
+This is test2
+This is test2
+This is test2
+This is test2
+This is test2
+This is test2
+This is test2
+This is test2
+This is test1
+This is test2
+
+----------------------------------------
+
+Functions that are sorted by totalRuntime:
+-     393935 - ::test1
+-     229716 - ::test2
+-     134194 - ::call_all_tests
+-          0 - ::tcl::clock::scan
+-          0 - ::tcl::clock::format
+-          0 - ::tcl::clock::add
+
+Functions that are sorted by avgRuntime:
+-      78787 - ::test1
+-      22971 - ::test2
+
+Functions that are sorted by exclusiveRuntime:
+-     393935 - ::test1
+-     229716 - ::test2
+-      88286 - ::call_all_tests
+-          0 - ::tcl::clock::add
+-          0 - ::tcl::clock::format
+-          0 - ::tcl::clock::scan
+
+Functions that are sorted by avgExclusiveRuntime:
+-      88286 - ::call_all_tests
+-      65655 - ::test1
+-      20883 - ::test2
+
+Functions that are sorted by calls:
+-         11 - ::test2
+-          6 - ::test1
+-          1 - ::call_all_tests
+-          0 - ::tcl::clock::scan
+-          0 - ::tcl::clock::format
+-          0 - ::tcl::clock::add
+
+[/sourcecode]
+</pre>
+
+<h3>Conclusion</h3>
+
+<p>Version two offers some improvements over the first version. For example, it shows that function ::test1 takes the longest runtime, or function ::tcl::clock::add never gets called.</p>
+
+<p>The output from this version is much more useful than that of version one. However, a CSV output will be most useful, especially when coupled with other analysis tools such as Microsoft Excel. In part three of the series, I will create the CSV output.</p>

@@ -1,0 +1,38 @@
+#!/usr/bin/env tclsh
+
+# File: profile_me_v2
+
+namespace eval profiler_utils {
+    proc printProfilerInfo {sortKey} {
+        puts "\nFunctions that are sorted by $sortKey:"
+        set list [lsort -decreasing -integer -index 1 \
+            [::profiler::sortFunctions $sortKey]]
+        
+        foreach entry $list {
+            set functionName [lindex $entry 0]
+            set functionInfo [lindex $entry 1]
+            puts [format "- %10d - %s" $functionInfo $functionName]
+        }
+    }
+    
+    proc reportStatistics {} {
+        printProfilerInfo totalRuntime
+        printProfilerInfo avgRuntime
+        printProfilerInfo exclusiveRuntime
+        printProfilerInfo avgExclusiveRuntime
+        printProfilerInfo calls
+    }
+}
+
+package require profiler
+profiler::init
+
+# Call the script
+set scriptName [lindex $::argv 0]
+set ::argv [lrange $::argv 1 end]
+incr ::argc -1
+source $scriptName
+
+# Lastly, display profiler info
+puts "\n[string repeat - 40]"
+profiler_utils::reportStatistics
